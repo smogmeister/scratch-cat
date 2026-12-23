@@ -1,0 +1,30 @@
+{
+  "name": "trading-thingy",
+  "version": "0.1.0",
+  "private": true,
+  "scripts": {
+    "dev": "next dev",
+    "build": "next build",
+    "start": "next start",
+    "lint": "eslint",
+    "test": "node --experimental-strip-types --test app/game/economy.test.ts"
+  },
+  "dependencies": {
+    "@astryxdesign/core": "^0.7.32",
+    "@astryxdesign/theme-neutral": "^0.7.32",
+    "@stylexjs/stylex": "^0.19.2",
+    "gsap": "^3.15.1",
+    "motion": "^15.0.3",
+    "next": "16.5.3",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  },
+  "devDependencies": {
+    "@types/node": "^20",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^10",
+    "eslint-config-next": "16.5.3",
+    "typescript": "^5"
+  }
+}
