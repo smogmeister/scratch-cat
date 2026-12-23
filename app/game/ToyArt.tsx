@@ -16,12 +16,13 @@ export function ToyArt({ id }: { id: ToyId }) {
   );
 }
 
-/** The string lights as they hang across the whole wall. Three sets of bulbs take turns to glow. */
+/** The string lights as they hang across the whole wall: a wider wall gets more of them, not bigger ones. Three sets of bulbs take turns to glow. */
 export function Garland() {
   return (
     <span className="garland">
-      <Art name="garland" />
-      {[0, 1, 2].map((i) => <Art key={i} name={`glow-${i}`} className="glow" />)}
+      {["garland", "glow-0", "glow-1", "glow-2"].map((name, i) => (
+        <span key={name} className={i ? "glow" : undefined} style={{ backgroundImage: `url("/art/${name}.svg")` }} />
+      ))}
     </span>
   );
 }

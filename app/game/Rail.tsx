@@ -2,14 +2,16 @@
 
 import { Tooltip } from "@astryxdesign/core/Tooltip";
 import { motion } from "motion/react";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { Nap, Saved } from "./Card";
 import { boost, format, napCost, offer, power, TECHNIQUES, TOYS, wait, type Save, type ToyId } from "./economy";
 import { HandArt } from "./Hand";
-import { ToyArt } from "./ToyArt";
+import { Art, ToyArt } from "./ToyArt";
 
 interface SlotProps {
   save: Save;
+  /** Its place in the cabinet, so the labels take turns when several fill up at once. */
+  at: number;
   id: string;
   label: string;
   name: string;
@@ -26,7 +28,7 @@ interface SlotProps {
 }
 
 /** One space in the narrow cabinet. The picture and the price stay; everything else is on the card beside it. */
-function Slot({ save, id, label, name, note, gives, art, owned = 0, cost, onBuy, onNap }: SlotProps) {
+function Slot({ save, at, id, label, name, note, gives, art, owned = 0, cost, onBuy, onNap }: SlotProps) {
   const can = cost !== undefined && save.purrs >= cost;
   const left = cost === undefined || can ? null : wait(save, cost);
   const slot = (open = false) => (
@@ -46,7 +48,7 @@ function Slot({ save, id, label, name, note, gives, art, owned = 0, cost, onBuy,
             <span className="tip-gives">{gives}</span>
           </span>
           {cost !== undefined && (
-            <span className="tip-price tag">
+            <span className={onNap ? "tip-price tag night" : "tip-price tag"}>
               <Saved share={save.purrs / cost} />
               <span>{can ? `Yours for ${format(cost)}` : `${format(Math.ceil(cost - save.purrs))} to go`}</span>
               {left && <span>ready in {left}</span>}
@@ -62,7 +64,7 @@ function Slot({ save, id, label, name, note, gives, art, owned = 0, cost, onBuy,
         </span>
         <span className="ledge">
           {cost !== undefined && (
-            <span className="tag">
+            <span className={onNap ? "tag night" : "tag"}>
               <Saved share={save.purrs / cost} />
               <span>{format(cost)}</span>
             </span>
@@ -71,7 +73,7 @@ function Slot({ save, id, label, name, note, gives, art, owned = 0, cost, onBuy,
       </button>
     </Tooltip>
   );
-  return <li data-for={id}>{onNap ? <Nap save={save} onNap={onNap}>{slot}</Nap> : slot()}</li>;
+  return <li data-for={id} style={{ "--at": at } as CSSProperties}>{onNap ? <Nap save={save} onNap={onNap}>{slot}</Nap> : slot()}</li>;
 }
 
 interface Props {
@@ -101,22 +103,24 @@ export function Rail({ save, sliding, onLearn, onBuy, onNap }: Props) {
     >
       <Slot
         save={save}
+        at={0}
         id="hand"
         label={next ? `Try ${next.name.toLowerCase()} for ${format(next.cost)} purrs. ${worth}.` : `${now.name}. ${worth}. ${nap ? `Let him nap for ${format(nap)} purrs.` : "There is nothing left to teach you."}`}
         name={nap ? "Let him nap" : shown.name}
         note={nap ? "He'll wake up and pretend you've never met." : shown.note}
         gives={nap ? `Every purr counts ×${format(boost(save) * 2)}` : next ? `${worth}, up from ${format(power(save))}` : worth}
-        art={<span className="toy-pic"><HandArt technique={hand === 5 ? 2 : hand} /></span>}
+        art={<span className="toy-pic">{nap ? <span className="toy-art"><Art name="moon" /></span> : <HandArt technique={hand === 5 ? 2 : hand} />}</span>}
         cost={next?.cost ?? nap ?? undefined}
         onBuy={next && onLearn}
         onNap={nap ? onNap : undefined}
       />
-      {TOYS.map((toy) => {
+      {TOYS.map((toy, i) => {
         const { owned, cost, rate, label } = offer(save, toy);
         return (
           <Slot
             key={toy.id}
             save={save}
+            at={i + 1}
             id={toy.id}
             label={label}
             name={toy.name}

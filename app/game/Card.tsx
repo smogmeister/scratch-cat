@@ -49,7 +49,7 @@ export function NameTag({ save, onName, onClose }: NameProps) {
       label="His name"
       presentation="adaptive"
       placement={save.tucked ? "start" : "below"}
-      width={280}
+      width="calc(280 * var(--u))"
       padding={0}
       isOpen={open}
       onOpenChange={change}
@@ -103,24 +103,24 @@ export function Nap({ save, onNap, children }: NapProps) {
   const left = can ? null : wait(save, cost);
   return (
     <Popover
-      className="card"
+      className="card card-night"
       label="Let him nap"
       presentation="adaptive"
       placement={save.tucked ? "start" : "below"}
-      width={300}
+      width="calc(300 * var(--u))"
       padding={0}
       isOpen={open}
       onOpenChange={setOpen}
       content={
         <div className="card-in card-nap" tabIndex={-1} data-autofocus>
-          <h2>Let him nap <span>{save.naps + 1} of {NAPS}</span></h2>
+          <h2><Art name="moon" />Let him nap <span>{save.naps + 1} of {NAPS}</span></h2>
           <p>He’ll wake up and pretend you’ve never met. The purrs, the toys and everything your hands have learned will be gone.</p>
           <p>He keeps his name and his ribbons. <b>From then on, every purr counts ×{format(boost(save) * 2)}.</b></p>
           <Button
-            className="learn tag"
+            className="learn tag night"
             variant="primary"
             size="lg"
-            label={`Let him nap for ${format(cost)} purrs`}
+            label={`Goodnight. Let him nap for ${format(cost)} purrs`}
             isDisabled={!can}
             // Focus starts here, so holding Enter on the button outside must not run on into a yes.
             onKeyDown={(e) => e.repeat && e.preventDefault()}
@@ -130,7 +130,7 @@ export function Nap({ save, onNap, children }: NapProps) {
             }}
           >
             <Saved share={save.purrs / cost} />
-            <span className="learn-name">{can ? "Let him nap" : left ? `Ready in ${left}` : "Not tired yet"}</span>
+            <span className="learn-name">{can ? "Goodnight" : left ? `Ready in ${left}` : "Not tired yet"}</span>
             <span className="learn-cost">{format(cost)}</span>
           </Button>
         </div>
@@ -153,7 +153,7 @@ export function Ribbons({ save }: { save: Save }) {
       presentation="adaptive"
       placement={save.tucked ? "start" : "below"}
       alignment="end"
-      width={330}
+      width="calc(330 * var(--u))"
       padding={0}
       isOpen={open}
       onOpenChange={setOpen}
@@ -165,7 +165,7 @@ export function Ribbons({ save }: { save: Save }) {
               const won = save.ribbons.includes(ribbon.id);
               return (
                 <li key={ribbon.id} data-won={won || undefined}>
-                  <span className="card-pin">{won && <Art name="ribbon" />}</span>
+                  <span className="card-pin">{won && <Art name={`ribbon-${ribbon.id}`} />}</span>
                   <span>
                     <b>{ribbon.name}</b>
                     <span className="card-note">{ribbon.note}</span>

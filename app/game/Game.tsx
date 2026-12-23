@@ -25,7 +25,7 @@ const moodFor = (purr: number) => (purr > 0.75 ? "Melting" : purr > 0.45 ? "Purr
 interface News {
   line: string;
   side: string;
-  ribbon?: boolean;
+  ribbon?: RibbonId;
 }
 
 interface View extends Save {
@@ -58,7 +58,7 @@ export function Game() {
     const ribbons = newRibbons(save.current, happened);
     if (ribbons.length) {
       save.current = { ...save.current, ribbons: [...save.current.ribbons, ...ribbons] };
-      setNews((queue) => [...queue, ...ribbons.map((id) => ({ line: RIBBONS.find((r) => r.id === id)!.name, side: "New ribbon", ribbon: true }))]);
+      setNews((queue) => [...queue, ...ribbons.map((id) => ({ line: RIBBONS.find((r) => r.id === id)!.name, side: "New ribbon", ribbon: id }))]);
     }
     setView({ ...save.current, purrs: save.current.purrs, mood: moodFor(f.purr), bliss: f.bliss > 0, met: f.scratches >= 4 });
   }, []);
@@ -245,9 +245,9 @@ export function Game() {
     sound.current?.knock();
     sync();
     requestAnimationFrame(() => {
-      const stage = canvas.current!.getBoundingClientRect();
-      const toy = document.querySelector(`[data-toy="${id}"]`)?.getBoundingClientRect();
-      if (toy) cat.current?.glanceAt(toy.left + toy.width / 2 - stage.left, id === "lights" ? 30 : bench.current!.offsetTop - 50);
+      // Where it will come to rest, not where it is on its way down.
+      const toy = document.querySelector<HTMLElement>(`[data-toy="${id}"]`);
+      if (toy) cat.current?.glanceAt(toy.offsetLeft + toy.offsetWidth / 2, toy.offsetTop + toy.offsetHeight / 2);
     });
   }
 
@@ -322,7 +322,7 @@ export function Game() {
             <div className="bench-mood" role="status">
               <AnimatePresence mode="popLayout" initial={false}>
                 <motion.p key={line} initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -12 }} transition={{ duration: 0.25, ease: [0.23, 1, 0.32, 1] }}>
-                  {latest?.ribbon && <Art name="ribbon" />}
+                  {latest?.ribbon && <Art name={`ribbon-${latest.ribbon}`} />}
                   {latest && <VisuallyHidden>{latest.side}: </VisuallyHidden>}
                   {!latest && mood && name ? <><span className="bench-who">{name} is </span>{mood.toLowerCase()}</> : line}
                 </motion.p>
@@ -342,7 +342,8 @@ export function Game() {
                   className={`placed placed-${toy.id}`}
                   initial={{ y: "-70vh", rotate: i % 2 ? 9 : -9 }}
                   animate={{ y: 0, rotate: 0 }}
-                  transition={{ type: "spring", duration: 0.85, bounce: 0.28 }}
+                  // Barely past its mark: any more and it falls through the shelf before it lands on it.
+                  transition={{ type: "spring", duration: 0.85, bounce: 0.15 }}
                 >
                   <motion.div key={view.toys[toy.id]} style={{ originY: toy.id === "lights" ? 0 : 1 }} initial={{ scaleY: 0.84, scaleX: 1.08 }} animate={{ scaleY: 1, scaleX: 1 }} transition={{ type: "spring", duration: 0.6, bounce: 0.55, delay: 0.05 }}>
                     {toy.id === "lights" ? <Garland /> : <ToyArt id={toy.id} />}

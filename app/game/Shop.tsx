@@ -8,7 +8,7 @@ import { Nap, NameTag, Ribbons, Saved } from "./Card";
 import { format, napCost, offer, power, TECHNIQUES, TOYS, type Save, type ToyId } from "./economy";
 import { HandArt } from "./Hand";
 import { Rail } from "./Rail";
-import { ToyArt } from "./ToyArt";
+import { Art, ToyArt } from "./ToyArt";
 
 const ease = [0.23, 1, 0.32, 1] as const;
 const swap = { initial: { opacity: 0, y: 10 }, animate: { opacity: 1, y: 0 }, exit: { opacity: 0, y: -10 }, transition: { duration: 0.2, ease } };
@@ -104,9 +104,9 @@ export function Shop({ save, sliding, onLearn, onBuy, onNap, onMute, onTuck, onN
             ) : nap ? (
               <Nap save={save} onNap={onNap}>
                 {() => (
-                  <Button className="learn tag" variant="primary" size="lg" label={`Let him nap for ${format(nap)} purrs`} data-can={save.purrs >= nap || undefined}>
+                  <Button className="learn tag night" variant="primary" size="lg" label={`Let him nap for ${format(nap)} purrs`} data-can={save.purrs >= nap || undefined}>
                     <Saved share={save.purrs / nap} />
-                    <span className="learn-name">Let him nap</span>
+                    <span className="learn-name"><Art name="moon" />Let him nap</span>
                     <span className="learn-cost">{format(nap)}</span>
                   </Button>
                 )}

@@ -15,7 +15,12 @@
   --pine: #17383f;
   --pine-deep: #0f2a30;
   --pine-text: #c3d3d3;
+  --night: #1c2546;
+  --night-lit: #36477f;
   --display: var(--font-londrina), var(--font-schibsted), sans-serif;
+
+  /* One pixel of the drawing, which is 1440 by 900. A bigger window gets a bigger room, not a small cabinet in a large one. */
+  --u: clamp(1px, min(100vw / 1440, 100vh / 900), 2px);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
@@ -52,19 +57,40 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
+/* Cut paper is cut close. Fine across a wall, but at reading size the letters need air between them. */
+.who-name,
+.technique-text h2,
+.card-in h2,
+.card-name input,
+.tip-name { letter-spacing: 0.045em; }
+
+/* Under a mouse these need a bar to pull. A finger doesn't. */
+.shelves,
+.toys {
+  scrollbar-width: thin;
+  scrollbar-color: #43666d transparent;
+}
+
+@media (pointer: coarse) {
+  .shelves, .toys { scrollbar-width: none; }
+}
+
 /* ---------- layout ---------- */
 
 .game {
   /* The cabinet only takes width he can spare: he needs about 106vh to be full size. */
-  --shelf: max(clamp(340px, 27vw, 400px), min(480px, 100vw - 106vh));
+  --shelf: max(clamp(340px, 27vw, 400px), min(480 * var(--u), 100vw - 106vh));
   /* Folded, it is as wide as its corner button and the margins around it, so the button never moves. */
-  --rail: 72px;
+  --rail: calc(72 * var(--u));
   --side: var(--shelf);
   position: relative;
   display: grid;
   grid-template-columns: minmax(0, 1fr) var(--side);
   height: 100dvh;
   overflow: hidden;
+  /* Clear of a phone's camera and its home bar. */
+  --home: env(safe-area-inset-bottom, 0px);
+  padding-right: env(safe-area-inset-right, 0px);
   /* What is left when the wall closes in on him for a nap. */
   background: var(--pine-deep);
 }
@@ -83,10 +109,16 @@ body {
   overflow: hidden;
   container-type: size;
   background: var(--wall);
-  --floor: clamp(84px, 14cqh, 132px);
-  /* Room for the string lights above, and for the word beside the number. */
-  --above: 58px;
-  --beside: 96px;
+  --floor: clamp(84px, 14cqh, calc(132 * var(--u)));
+  /* How long one set of string lights is. They hang down 7% of that. */
+  --lights: calc(760 * var(--u));
+  /* Room for them above, and for the word beside the number. */
+  --above: calc(58 * var(--u));
+  --beside: calc(96 * var(--u));
+  /* How far the wall runs on behind the folded cabinet, on phones. */
+  --bleed: 0px;
+  /* Halfway up the clear wall above him. Only a tall, narrow wall has a shelf there. */
+  --plank: calc((100cqh - var(--floor) - var(--s) * 612) / 2);
   /* One of the cat's own units, near enough until cat.ts has measured the wall. */
   --s: min(100cqw / 1080, (100cqh - var(--floor)) / 885);
 }
@@ -117,7 +149,7 @@ body {
   font-family: var(--display);
   font-size: min(
     calc((100cqh - var(--floor) - var(--s) * 612 - var(--above)) / 0.76),
-    calc((100cqw - 2 * var(--beside)) / var(--em))
+    calc((100cqw - 2 * (var(--beside) + var(--bleed))) / var(--em))
   );
   font-weight: 900;
   line-height: 1;
@@ -145,9 +177,9 @@ body {
 
 .score-unit > span {
   display: block;
-  padding-left: 10px;
+  padding-left: calc(10 * var(--u));
   font-family: var(--font-schibsted), system-ui, sans-serif;
-  font-size: 24px;
+  font-size: calc(24 * var(--u));
   font-weight: 500;
   line-height: 0.8;
 }
@@ -171,7 +203,7 @@ body {
   justify-content: space-between;
   align-items: flex-end;
   gap: 24px;
-  padding: 0 28px clamp(12px, 2cqh, 20px);
+  padding: 0 calc(28 * var(--u) + var(--bleed)) calc(clamp(12px, 2cqh, calc(20 * var(--u))) + var(--home)) max(28 * var(--u) + var(--bleed), env(safe-area-inset-left, 0px) + 8px);
 }
 
 /* Two boards meet here. His purr runs along the joint (cat.ts draws it, 28px in from each end),
@@ -189,7 +221,7 @@ body {
 
 .bench-mood {
   position: relative;
-  font-size: clamp(18px, 2.2cqw, 22px);
+  font-size: clamp(18px, 2.2cqw, calc(22 * var(--u)));
   font-weight: 600;
   white-space: nowrap;
 }
@@ -215,7 +247,7 @@ body {
 
 .bench .bench-rate {
   color: inherit;
-  font-size: clamp(15px, 1.7cqw, 17px);
+  font-size: clamp(15px, 1.7cqw, calc(17 * var(--u)));
   font-weight: 400;
   text-align: right;
 }
@@ -229,35 +261,83 @@ body {
   pointer-events: none;
 }
 
-.toy-art,
-.garland {
+.toy-art {
   position: relative;
   display: block;
 }
 
-.toy-art img,
-.garland img {
+.toy-art img {
   display: block;
   width: 100%;
 }
 
-.toy-art .toy-sway,
-.garland .glow {
+.toy-art .toy-sway {
   position: absolute;
   inset: 0;
+}
+
+/* Three swags to a tile, hung from the middle of the wall outwards. The number starts just under the lowest bulb. */
+.garland {
+  position: relative;
+  display: block;
+  height: calc(0.08 * var(--lights));
+}
+
+.garland > span {
+  position: absolute;
+  inset: 0;
+  background: 50% 0 / auto 100% repeat-x;
 }
 
 /* His light comes from the upper left, so everything on the bench shades the wall to its right. */
 .placed .toy-art img { filter: drop-shadow(10px 0 0 rgb(15 42 48 / 0.26)); }
 .placed-wand .toy-art img { filter: drop-shadow(-10px 0 0 rgb(15 42 48 / 0.26)); }
 
-.placed-post { --w: 262; left: calc(50% - var(--s, 1px) * 562); }
-.placed-wand { --w: 240; left: calc(50% - var(--s, 1px) * 538); z-index: 1; }
+.placed-post { --w: 262; left: calc(50% - var(--s, 1px) * 546); }
+/* Far enough in that the feathers never swing off the wall. */
+.placed-wand { --w: 240; left: calc(50% - var(--s, 1px) * 512); z-index: 1; }
 .placed-wand .toy-art { transform: scaleX(-1); }
-.placed-box { --w: 158; left: calc(50% - var(--s, 1px) * 446); z-index: 1; }
+.placed-box { --w: 158; left: calc(50% - var(--s, 1px) * 432); z-index: 1; }
 .placed-blanket { --w: 200; left: calc(50% + var(--s, 1px) * 335); }
 .placed-wool { --w: 118; left: calc(50% + var(--s, 1px) * 290); z-index: 3; }
-.placed-lights { bottom: auto; top: 0; left: 50%; width: max(100%, 760px); translate: -50% 0; }
+.placed-lights { inset: 0 0 auto; width: auto; }
+
+/* On less than 620px of wall he fills more of it (cat.ts), so they stand closer in. */
+@container (max-width: 619.98px) {
+  .placed-post { --w: 230; left: calc(50% - var(--s, 1px) * 476); }
+  .placed-wand { --w: 210; left: calc(50% - var(--s, 1px) * 446); }
+  .placed-box { --w: 130; left: calc(50% - var(--s, 1px) * 420); }
+  .placed-blanket { --w: 180; left: calc(50% + var(--s, 1px) * 288); }
+  .placed-wool { --w: 104; left: calc(50% + var(--s, 1px) * 250); }
+}
+
+/* A tall, narrow wall is mostly empty above the number, and he hides the whole bench.
+   So with his first toy it gets a small shelf, halfway up what is left, and they all stand on that. */
+@container (max-aspect-ratio: 3 / 4) {
+  .stage:has([data-toy]:not([data-toy="lights"]))::before {
+    content: "";
+    position: absolute;
+    z-index: 1;
+    top: var(--plank);
+    left: calc(var(--bleed) + 18px);
+    right: calc(var(--bleed) + 18px);
+    height: 13px;
+    background: linear-gradient(var(--oak-lit) 0 5px, transparent 5px), url("/art/oak.svg") 0 0 / 1200px 160px, var(--oak);
+    box-shadow: 8px 6px 0 rgb(15 42 48 / 0.26);
+    animation: put-up 240ms var(--ease-out);
+  }
+  .score { --above: calc(var(--plank) + 50px); }
+  .placed:not(.placed-lights) {
+    --t: calc((100cqw - 2 * var(--bleed) - 36px) / 850);
+    bottom: calc(100cqh - var(--plank) - 2px);
+    width: calc(var(--t) * var(--w));
+  }
+  .placed-post { --w: 230; left: calc(var(--bleed) + 18px + var(--t) * 0); }
+  .placed-wand { --w: 210; left: calc(var(--bleed) + 18px + var(--t) * 150); }
+  .placed-box { --w: 170; left: calc(var(--bleed) + 18px + var(--t) * 330); }
+  .placed-wool { --w: 120; left: calc(var(--bleed) + 18px + var(--t) * 520); }
+  .placed-blanket { --w: 210; left: calc(var(--bleed) + 18px + var(--t) * 625); }
+}
 
 .toy-sway {
   transform-origin: 62.5% 8.3%;
@@ -275,6 +355,10 @@ body {
 
 .glow:nth-child(3) { animation-delay: -1.7s; }
 .glow:nth-child(4) { animation-delay: -3.4s; }
+
+@keyframes put-up {
+  from { opacity: 0; transform: translateY(-8px); }
+}
 
 @keyframes glow {
   from { opacity: 0.35; }
@@ -401,6 +485,8 @@ body {
   min-height: 0;
   background: var(--pine);
   color: var(--bib);
+  /* Runs on under the camera when a phone lies on its side. */
+  box-shadow: env(safe-area-inset-right, 0px) 0 0 var(--pine);
 }
 
 /* Keeps its width while its column narrows, so it slides away instead of being squashed. */
@@ -409,10 +495,8 @@ body {
   flex-direction: column;
   width: var(--shelf);
   height: 100%;
-  padding-top: 56px;
+  padding-top: calc(56 * var(--u));
   overflow-y: auto;
-  scrollbar-width: thin;
-  scrollbar-color: #43666d transparent;
   background: var(--pine);
 }
 
@@ -424,7 +508,7 @@ body {
   width: var(--shelf);
   display: flex;
   align-items: center;
-  padding: 12px 58px 0 14px;
+  padding: calc(12 * var(--u)) calc(58 * var(--u)) 0 calc(14 * var(--u));
   background: var(--pine);
 }
 
@@ -437,7 +521,7 @@ body {
   left: auto;
   width: var(--rail);
   flex-direction: column;
-  padding: 6px 0 10px;
+  padding: calc(6 * var(--u)) 0 calc(10 * var(--u) + var(--home));
 }
 
 [data-tucked] .shop-top > :first-child { flex: none; }
@@ -448,25 +532,26 @@ body {
   min-width: 0;
 }
 
-@media (min-width: 821px) {
-  .game:not([data-tucked]) .shop-top > :first-child { container-type: inline-size; }
-}
+.game:not([data-tucked]) .shop-top > :first-child { container-type: inline-size; }
+
+:is(.who, .mute, .tuck) svg { width: calc(22 * var(--u)); height: calc(22 * var(--u)); }
+.shop :is(.mute, .tuck) :has(> svg) { width: auto; height: auto; }
 
 /* His name, and his ribbon count. Each opens its own card. */
 .who {
   position: relative;
   display: flex;
   align-items: center;
-  gap: 8px;
-  min-width: 44px;
-  height: 44px;
-  padding: 0 11px 0 10px;
+  gap: calc(8 * var(--u));
+  min-width: calc(44 * var(--u));
+  height: calc(44 * var(--u));
+  padding: 0 calc(11 * var(--u)) 0 calc(10 * var(--u));
   border: 0;
   border-radius: 5px;
   background: none;
   color: var(--bib);
   font: inherit;
-  font-size: 15px;
+  font-size: calc(15 * var(--u));
   font-weight: 500;
   text-align: left;
   cursor: pointer;
@@ -479,7 +564,7 @@ body {
   overflow: hidden;
   font-family: var(--display);
   /* A long name gets smaller letters before it gets cut short. */
-  font-size: clamp(15px, (100cqw - 21px) / (var(--letters) * 0.46), 30px);
+  font-size: clamp(15px, (100cqw - 21 * var(--u)) / (var(--letters) * 0.5), calc(30 * var(--u)));
   font-weight: 900;
   line-height: 1.3;
   text-overflow: ellipsis;
@@ -505,8 +590,8 @@ body {
 
 .shop :is(.mute, .tuck) {
   flex-shrink: 0;
-  width: 44px;
-  height: 44px;
+  width: calc(44 * var(--u));
+  height: calc(44 * var(--u));
   background: none;
   color: var(--bib);
   --color-icon-primary: var(--bib);
@@ -519,8 +604,8 @@ body {
 .shop > .tuck {
   position: absolute;
   z-index: 4;
-  top: 12px;
-  right: 14px;
+  top: calc(12 * var(--u));
+  right: calc(14 * var(--u));
   /* The ribbon count slides past underneath. */
   background: var(--pine);
 }
@@ -529,6 +614,8 @@ body {
 
 /* Paper again, with the same hard shade to the right as everything else on these shelves. */
 .card {
+  /* A sheet paints this on its inside and behind its handle. */
+  --color-background-surface: var(--bib);
   border-radius: 5px;
   background: var(--bib);
   box-shadow: 8px 6px 0 rgb(15 42 48 / 0.6);
@@ -541,17 +628,17 @@ body {
 }
 
 .card-in {
-  padding: 16px 20px 14px;
+  padding: calc(16 * var(--u)) calc(20 * var(--u)) calc(14 * var(--u));
   color: var(--coat);
   outline: none;
 }
 
-.card-name { height: 52px; }
+.card-name { height: calc(52 * var(--u)); }
 
 .card-name input {
   height: 100%;
   font-family: var(--display);
-  font-size: 28px;
+  font-size: calc(28 * var(--u));
   font-weight: 900;
 }
 
@@ -561,16 +648,18 @@ body {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-  margin: 2px 0 8px;
+  margin: calc(2 * var(--u)) 0 calc(8 * var(--u));
   font-family: var(--display);
-  font-size: 26px;
+  font-size: calc(26 * var(--u));
   font-weight: 900;
   line-height: 1;
 }
 
 .card-in h2 span {
+  margin-left: auto;
+  letter-spacing: 0;
   font-family: var(--font-schibsted), system-ui, sans-serif;
-  font-size: 15px;
+  font-size: calc(15 * var(--u));
   font-weight: 500;
 }
 
@@ -583,10 +672,10 @@ body {
 .card-in li {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 5px 0;
+  gap: calc(12 * var(--u));
+  padding: calc(3 * var(--u)) 0;
   color: #6d5f56;
-  font-size: 14px;
+  font-size: calc(14 * var(--u));
   line-height: 1.3;
 }
 
@@ -594,7 +683,7 @@ body {
 
 .card-in b {
   display: block;
-  font-size: 16px;
+  font-size: calc(16 * var(--u));
   font-weight: 600;
 }
 
@@ -602,8 +691,8 @@ body {
   flex-shrink: 0;
   display: grid;
   place-items: center;
-  width: 36px;
-  height: 40px;
+  width: calc(42 * var(--u));
+  height: calc(46 * var(--u));
 }
 
 .card-pin img {
@@ -614,26 +703,58 @@ body {
 /* Where a ribbon will go. */
 .card-pin:empty::before {
   content: "";
-  width: 28px;
-  height: 28px;
-  border: 2px dashed #b5a89c;
+  width: calc(34 * var(--u));
+  height: calc(34 * var(--u));
+  border: 2px dashed #94867a;
   border-radius: 50%;
 }
 
 .card-nap p {
-  margin: 0 0 10px;
-  font-size: 15px;
+  margin: 0 0 calc(10 * var(--u));
+  font-size: calc(15 * var(--u));
   line-height: 1.45;
   text-wrap: pretty;
 }
 
 .card-nap b { display: inline; font-size: inherit; }
 
-/* On paper the label needs an edge; on oak it doesn't. */
-.card-nap .learn {
-  margin: 4px 0 2px;
-  box-shadow: inset 0 0 0 2px #e7e0d6;
+.card-nap .learn { margin: calc(4 * var(--u)) 0 calc(2 * var(--u)); }
+
+/* ---------- night: the nap ends everything, so nothing else in the cabinet looks like it ---------- */
+
+.card-night {
+  --color-background-surface: var(--night);
+  /* The handle you drag the sheet by. */
+  --color-border: rgb(255 253 248 / 0.35);
+  background: var(--night);
 }
+.card-night .card-in { color: var(--bib); }
+/* The design system gives every paragraph the ink colour, which can't be read here. */
+.card-night :is(h2, p) { color: inherit; }
+.card-night h2 { justify-content: flex-start; align-items: center; }
+
+.card-night h2 img,
+.learn-name img {
+  height: 1.15em;
+  margin-right: 0.45em;
+}
+
+/* Dark on both sides of the fill, so the words read the same all the way across. */
+.tag.night,
+.tag.night[aria-disabled="true"],
+.tag.night:disabled {
+  background: var(--night);
+  color: var(--bib);
+}
+
+.night .saved { background: var(--night-lit); }
+
+/* The same colour as the card it is on, until it fills. */
+.card-night .tag.night { box-shadow: inset 0 0 0 2px var(--night-lit); }
+.tip-price.night { border-top-color: var(--night); }
+
+/* Boards butt up close: no hairline of dark cabinet between one and the next. */
+.ledge { box-shadow: 1px 0 0 var(--oak); }
 
 /* The space above a shelf, shaded by whatever is over it. */
 .nook {
@@ -668,7 +789,7 @@ body {
 .technique { flex-shrink: 0; }
 
 .technique .nook {
-  height: clamp(96px, 50vh - 250px, 204px);
+  height: clamp(96px, 50vh - 250px, calc(204 * var(--u)));
   justify-content: space-between;
 }
 
@@ -676,20 +797,20 @@ body {
   position: relative;
   flex: 1;
   align-self: center;
-  padding-left: 24px;
+  padding-left: calc(24 * var(--u));
 }
 
 .technique-text h2 {
-  margin-bottom: 8px;
+  margin-bottom: calc(8 * var(--u));
   color: var(--bib);
   font-family: var(--display);
-  font-size: clamp(32px, 4.6vh, 42px);
+  font-size: clamp(32px, 4.6vh, calc(42 * var(--u)));
   font-weight: 900;
   line-height: 0.95;
 }
 
 .technique-text p {
-  font-size: 15px;
+  font-size: calc(15 * var(--u));
   line-height: 1.4;
   color: var(--pine-text);
 }
@@ -707,7 +828,7 @@ body {
   height: 100%;
 }
 
-.technique-hand { margin-right: 28px; }
+.technique-hand { margin-right: calc(28 * var(--u)); }
 
 .technique-hand .hand-art {
   width: auto;
@@ -719,16 +840,16 @@ body {
 .technique-hand:has(.technique-other) .hand-art { height: 80%; }
 .technique-other { order: -1; margin-right: -14px; }
 
-.technique .ledge { padding: 20px 20px 14px; }
+.technique .ledge { padding: calc(20 * var(--u)) calc(20 * var(--u)) calc(14 * var(--u)); }
 
 /* The popover wraps the nap button too. */
 .technique .ledge > :has(> .learn) { display: flex; width: 100%; }
 
 .learn {
   width: 100%;
-  height: 48px;
-  padding: 0 16px;
-  font-size: 17px;
+  height: calc(48 * var(--u));
+  padding: 0 calc(16 * var(--u));
+  font-size: calc(17 * var(--u));
   font-weight: 600;
   transition: transform 160ms var(--ease-out);
 }
@@ -746,6 +867,8 @@ body {
 .learn-name,
 .learn-cost { position: relative; }
 
+.learn-name { display: flex; align-items: center; }
+
 .learn[aria-disabled="true"],
 .learn:disabled {
   opacity: 1;
@@ -759,10 +882,10 @@ body {
 
 .technique .learn-done {
   color: var(--oak-ink);
-  font-size: 17px;
+  font-size: calc(17 * var(--u));
   font-weight: 600;
   line-height: 1.2;
-  padding: 14px 0;
+  padding: calc(14 * var(--u)) 0;
 }
 
 /* ---------- toys on its shelves ---------- */
@@ -812,7 +935,7 @@ body {
 .toy-pic {
   flex-shrink: 0;
   width: min(100cqh - 4px, 47cqw);
-  margin-left: 14px;
+  margin-left: calc(14 * var(--u));
   transform-origin: 50% 100%;
   transition: transform 260ms var(--ease-out);
 }
@@ -827,11 +950,11 @@ body {
   display: grid;
   justify-items: end;
   gap: 5px;
-  margin: 0 12px 0 auto;
+  margin: 0 calc(12 * var(--u)) 0 auto;
 }
 
 .toy-rate {
-  font-size: 13px;
+  font-size: calc(13 * var(--u));
   line-height: 1.1;
   text-align: right;
   color: var(--pine-text);
@@ -840,19 +963,19 @@ body {
 .toy-rate b {
   display: block;
   color: var(--bib);
-  font-size: 17px;
+  font-size: calc(17 * var(--u));
   font-weight: 500;
 }
 
-.toy .ledge { padding: 15px 8px 9px 16px; }
+.toy .ledge { padding: calc(15 * var(--u)) calc(8 * var(--u)) calc(9 * var(--u)) calc(16 * var(--u)); }
 
 .toys li:nth-child(even) .ledge { background-position: 0 0, -50cqw 8px; }
 .toys li:nth-child(n + 3) .ledge { background-position-y: 0, -52px; }
 
 .toy-name {
   display: flex;
-  gap: 5px;
-  font-size: 16px;
+  gap: calc(5 * var(--u));
+  font-size: calc(16 * var(--u));
   font-weight: 600;
   white-space: nowrap;
 }
@@ -861,17 +984,18 @@ body {
 
 /* Stands on the shelf next to its toy. */
 .toy-cost {
-  min-width: 52px;
-  padding: 4px 9px 3px;
+  min-width: calc(52 * var(--u));
+  padding: calc(4 * var(--u)) calc(9 * var(--u)) calc(3 * var(--u));
   border-radius: 5px 5px 0 0;
-  font-size: 16px;
+  font-size: calc(16 * var(--u));
   font-weight: 600;
   line-height: 1.35;
   text-align: center;
   transform-origin: 50% 100%;
 }
 
-.toy-cost[data-can] { animation: ready 420ms var(--ease-out); }
+/* They take turns, left to right, when several fill up at once. */
+.toy-cost[data-can] { animation: ready 420ms var(--ease-out) calc(var(--at) * 45ms); }
 
 @keyframes ready {
   40% { transform: translateY(-4px) rotate(-3deg); }
@@ -879,7 +1003,7 @@ body {
 
 .toy-note {
   display: block;
-  font-size: 14px;
+  font-size: calc(14 * var(--u));
   line-height: 1.25;
   text-wrap: balance;
 }
@@ -926,7 +1050,7 @@ body {
 .rail {
   position: absolute;
   z-index: 2;
-  inset: 62px 0 148px auto;
+  inset: calc(62 * var(--u)) 0 calc(148 * var(--u) + var(--home)) auto;
   width: var(--rail);
   display: grid;
   grid-auto-rows: minmax(58px, 1fr);
@@ -965,28 +1089,28 @@ body {
 }
 
 .slot .toy-pic {
-  width: min(100cqh - 8px, 50px);
+  width: min(100cqh - 8px, calc(50 * var(--u)));
   margin: 0;
 }
 
 .slot .toy-pic-lights { padding-top: 2px; }
 
 /* The hand comes up from behind the shelf here too. */
-.slot .toy-pic:has(.hand-art) { width: min(74cqh, 42px); margin-bottom: -10px; }
+.slot .toy-pic:has(.hand-art) { width: min(74cqh, calc(42 * var(--u))); margin-bottom: -10px; }
 
 .slot .ledge {
   display: grid;
-  min-height: 27px;
-  padding: 5px 6px 3px;
+  min-height: calc(27 * var(--u));
+  padding: calc(5 * var(--u)) calc(6 * var(--u)) calc(3 * var(--u));
   background-position: 0 0, 0 8px;
 }
 
 .slot .tag {
-  height: 19px;
+  height: calc(19 * var(--u));
   border-radius: 4px;
-  font-size: 13px;
+  font-size: calc(13 * var(--u));
   font-weight: 600;
-  line-height: 19px;
+  line-height: calc(19 * var(--u));
   text-align: center;
 }
 
@@ -995,7 +1119,7 @@ body {
   top: 9px;
   right: 6px;
   color: var(--bib);
-  font-size: 12px;
+  font-size: calc(12 * var(--u));
   font-weight: 600;
   line-height: 1;
   /* Outlined like the numbers that come off a scratch, so it reads over any toy. */
@@ -1003,17 +1127,30 @@ body {
   paint-order: stroke fill;
 }
 
+/* The lights hang from the top of their space, so their count goes underneath. */
+[data-for="lights"] .slot-count { top: auto; bottom: 6px; }
+
 .slot:focus-visible {
   outline: 3px solid var(--bib);
   outline-offset: -3px;
 }
 
-.slot[data-can] .tag { animation: ready 420ms var(--ease-out); }
+.slot[data-can] .tag { animation: ready 420ms var(--ease-out) calc(var(--at) * 45ms); }
 .slot[data-can]:active .toy-pic { transform: scale(0.94); }
 
 @media (hover: hover) and (pointer: fine) {
   .slot:hover .nook { background-color: rgb(255 253 248 / 0.09); }
   .slot:hover .toy-pic { transform: translateY(-3px) rotate(-3deg); }
+}
+
+/* A short phone: thinner shelves, so that all seven still fit without scrolling. */
+@media (min-height: 481px) and (max-height: 615px) {
+  .rail { grid-auto-rows: minmax(44px, 1fr); }
+  .slot .ledge { min-height: 23px; padding: 3px 6px 2px; }
+  .slot .tag { height: 18px; line-height: 18px; }
+  .slot .toy-pic { width: min(100cqh - 3px, calc(50 * var(--u))); }
+  .slot-count { top: 7px; right: 4px; font-size: 11px; }
+  [data-for="lights"] .slot-count { bottom: 3px; }
 }
 
 /* ---------- the paper card that comes out beside it ---------- */
@@ -1025,13 +1162,13 @@ body {
   box-shadow: 8px 6px 0 rgb(15 42 48 / 0.6);
 }
 
-.astryx-tooltip > :has(> .tip) { padding: 0; }
+.astryx-tooltip > :has(> .tip) { max-width: none; padding: 0; }
 
 .tip {
   display: grid;
-  grid-template-columns: 76px 1fr;
-  width: 290px;
-  font-size: 14px;
+  grid-template-columns: calc(76 * var(--u)) 1fr;
+  width: calc(290 * var(--u));
+  font-size: calc(14 * var(--u));
   line-height: 1.35;
 }
 
@@ -1044,31 +1181,32 @@ body {
 }
 
 .tip .toy-pic {
-  width: 58px;
+  width: calc(58 * var(--u));
   margin: 0;
 }
 
-.tip .toy-pic:has(.hand-art) { width: 50px; margin-bottom: -8px; }
+.tip .toy-pic:has(.hand-art) { width: calc(50 * var(--u)); margin-bottom: calc(-8 * var(--u)); }
 
 .tip-text {
   display: grid;
   align-content: center;
-  gap: 3px;
-  min-height: 88px;
-  padding: 12px 14px;
+  gap: calc(3 * var(--u));
+  min-height: calc(88 * var(--u));
+  padding: calc(12 * var(--u)) calc(14 * var(--u));
   text-wrap: balance;
 }
 
 .tip-name {
   font-family: var(--display);
-  font-size: 24px;
+  font-size: calc(24 * var(--u));
   font-weight: 900;
   line-height: 1;
 }
 
 .tip-name span {
+  letter-spacing: 0;
   font-family: var(--font-schibsted), system-ui, sans-serif;
-  font-size: 15px;
+  font-size: calc(15 * var(--u));
   font-weight: 500;
 }
 
@@ -1079,82 +1217,75 @@ body {
   grid-column: 1 / -1;
   display: flex;
   justify-content: space-between;
-  padding: 8px 14px;
+  padding: calc(8 * var(--u)) calc(14 * var(--u));
   border-top: 1px solid #e7e0d6;
   border-radius: 0 0 5px 5px;
-  font-size: 15px;
+  font-size: calc(15 * var(--u));
 }
 
 .tip-price > :nth-child(2) { font-weight: 600; }
 
-/* ---------- small screens: he stays on top, the shelves become one long one ---------- */
+/* ---------- phones and tablets held upright: he stays on top, the shelves become one long one ---------- */
 
-@media (max-width: 820px) {
-  .game {
-    grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: minmax(0, 1fr) auto;
-  }
-  /* The rail stays on the right even here. */
-  .game[data-tucked] { --rail: 60px; grid-template: minmax(0, 1fr) / minmax(0, 1fr) var(--rail); }
-  .shop { overflow: hidden; }
-  .shelves { width: auto; height: auto; padding-top: 0; overflow: hidden; }
-  [data-tucked] .shelves { display: none; }
-  .stage { --above: 44px; --s: min(100cqw / 940, (100cqh - var(--floor)) / 885); }
+@media (max-width: 820px) and (min-height: 481px), (max-width: 1024px) and (orientation: portrait) {
+  .game { --home: 0px; grid-template: minmax(0, 1fr) auto / minmax(0, 1fr); }
+  .stage { --lights: 560px; --s: min(100cqw / 940, (100cqh - var(--floor)) / 885); }
   .bench { gap: 16px; }
-  .placed-post { --w: 230; left: calc(50% - var(--s, 1px) * 490); }
-  .placed-wand { --w: 220; left: calc(50% - var(--s, 1px) * 482); }
-  .placed-box { --w: 130; left: calc(50% - var(--s, 1px) * 455); }
-  .placed-blanket { --w: 180; left: calc(50% + var(--s, 1px) * 288); }
-  .placed-wool { --w: 104; left: calc(50% + var(--s, 1px) * 250); }
-  .shop-top { top: 10px; right: 42px; left: auto; width: auto; padding: 0; background: none; }
-  .shop > .tuck { top: 10px; right: 6px; }
-  [data-tucked] .shop > .tuck { right: 12px; }
+
+  /* The rail stays on the right even here. */
+  .game[data-tucked] {
+    --home: env(safe-area-inset-bottom, 0px);
+    --rail: 60px;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr) var(--rail);
+  }
+  [data-tucked] .stage { --floor: clamp(84px, 16cqh, 140px); }
+  [data-tucked] .shelves { display: none; }
+  [data-tucked] .shop > .tuck { right: 8px; }
   .slot .tag { font-size: 12px; }
-  .shop :is(.mute, .tuck) { width: 36px; }
-  .who { min-width: 36px; justify-content: center; padding: 0; }
-  .who-text { position: absolute; opacity: 0; pointer-events: none; }
-  .who-name ~ svg { display: block; }
+
+  .game:not([data-tucked]) .shop-top { width: 100%; padding: 4px 54px 0 4px; }
+  .game:not([data-tucked]) .shop > .tuck { top: 4px; right: 6px; }
+  .shelves { width: auto; height: auto; padding: 48px 0 env(safe-area-inset-bottom, 0px); overflow: hidden; }
   .technique .nook { height: 84px; flex-direction: row-reverse; justify-content: flex-end; }
+  .technique-text { padding: 0 14px 0 12px; }
+  .technique-text h2 { margin-bottom: 3px; font-size: 26px; }
+  .technique-text p { font-size: 14px; }
   .technique-hand { margin: 0 0 0 14px; }
   .technique-hand:has(.technique-other) { margin: 0 0 0 8px; }
-  .technique-hand .hand-art { height: 104%; }
-  .technique-text { padding: 0 150px 0 12px; }
-  .technique-text .technique-power { font-size: 14px; }
-  .technique-text h2 { margin-bottom: 4px; font-size: clamp(18px, 5.6vw, 26px); }
-  .technique-text p:not(.technique-power) { display: none; }
-  .technique .ledge { padding: 16px 16px 10px; }
+  .technique .ledge { padding: 16px 14px 10px; }
   .toys {
-    grid: 84px auto / auto-flow 158px;
+    /* Six across fill a tablet; on a phone they run on past the edge. */
+    --col: max(158px, 100vw / 6);
+    grid: 84px auto / auto-flow var(--col);
     overflow-x: auto;
     scroll-snap-type: x proximity;
     container-type: normal;
-    padding-bottom: env(safe-area-inset-bottom);
   }
   .toys li { scroll-snap-align: start; }
   .toy .ledge, .toys li:nth-child(even) .ledge { padding: 14px 8px 8px 14px; }
   .toy-pic { width: min(100cqh - 8px, 62cqw); margin-left: 4px; }
   .toy-side { margin-right: 10px; }
-  .toys li .ledge { background-position: 0 0, calc(var(--at) * -158px) -52px; }
+  .toys li .ledge { background-position: 0 0, calc(var(--at) * -1 * var(--col)) -52px; }
 }
 
-/* A phone with its browser bars showing: the shelves slim down so that he doesn't have to. */
-@media (max-width: 820px) and (max-height: 780px) {
-  .technique .nook { height: 56px; }
-  .technique-text h2 { margin-bottom: 1px; font-size: clamp(18px, 5.3vw, 22px); }
-  .technique-text p { line-height: 1.3; }
-
-  .shop-top, .shop > .tuck { top: 6px; }
-  .technique .ledge { padding: 13px 16px 5px; }
-  .learn { height: 40px; }
-  .technique .learn-done { padding: 10px 0; }
-  .toys { grid-template-rows: 72px auto; }
-  .toy .ledge, .toys li:nth-child(even) .ledge { padding-block: 13px 6px; }
-  .toy-note { display: none; }
+/* A phone with its browser bars showing: what your hands can do joins the toys on one shelf, so that he keeps his size. */
+@media (max-width: 820px) and (min-height: 481px) and (max-height: 780px), (max-height: 480px) and (orientation: portrait) {
+  .shelves { flex-direction: row; overflow-x: auto; scroll-snap-type: x proximity; }
+  .technique { flex: 0 0 min(248px, 78vw); display: grid; grid-template-rows: 72px auto; scroll-snap-align: start; }
+  .technique .nook { height: auto; }
+  .technique-text h2 { font-size: 23px; }
+  .technique-text p:not(.technique-power) { display: none; }
+  .technique .ledge { padding: 14px 12px 8px; }
+  .technique .learn-done { padding: 4px 0; font-size: 15px; }
+  .toys { flex: none; grid-template-rows: 72px auto; overflow: visible; }
+  .toy .ledge, .toys li:nth-child(even) .ledge { padding-block: 13px 8px; }
 }
 
 /* No room beside the number, so the word sits over its end. */
 @media (max-width: 560px) {
-  .stage { --beside: 18px; }
+  .stage { --beside: 18px; --above: 60px; }
+  /* Folding makes room for him: the wall runs on behind the rail, and so does the tip of his tail. */
+  [data-tucked] .stage { --bleed: 42px; margin-inline: calc(var(--bleed) * -1); }
   .score-unit { top: 0; left: auto; right: 2px; }
   .score-unit > span { font-size: 19px; font-weight: 700; translate: 0 -8px; }
   .score-unit .score-who { display: inline; }
@@ -1162,30 +1293,33 @@ body {
   .score-unit:has(.score-who) { right: auto; left: 50%; transform: translateX(-50%); }
 }
 
-@media (max-width: 340px) {
-  .technique-text .technique-power { display: none; }
+/* The smallest phones, open: his name is right below, so the wall has only the number. */
+@media (max-width: 560px) and (max-height: 600px) and (orientation: portrait) {
+  .game:not([data-tucked]) .stage { --above: 46px; }
+  .game:not([data-tucked]) .score-unit { display: none; }
 }
 
 /* A narrow phone, or any phone with the cabinet folded beside him. */
+@media (max-width: 560px) {
+  [data-tucked] .bench { gap: 8px; padding-inline: calc(16px + var(--bleed)); }
+  [data-tucked] .bench-mood { font-size: 16px; }
+  [data-tucked] .bench .bench-rate { font-size: 14px; white-space: nowrap; }
+}
+
 @container (max-width: 360px) {
-  .bench { gap: 8px; padding-inline: 16px; }
+  .bench { gap: 8px; padding-inline: calc(16px + var(--bleed)); }
   .bench-mood { font-size: 16px; }
   .bench .bench-rate { font-size: 14px; white-space: nowrap; }
 }
 
-@container (max-width: 290px) {
-  .bench .bench-rate { display: none; }
+@media (max-width: 350px) {
+  [data-tucked] .bench .bench-rate { display: none; }
 }
 
-@media (max-width: 820px) and (max-height: 480px) {
-  .game { --shelf: 330px; grid-template: minmax(0, 1fr) / minmax(0, 1fr) var(--side); }
-  .shop { overflow: visible; }
-  .shelves { width: var(--shelf); height: 100%; padding-top: 48px; overflow-y: auto; }
-  .toys { grid: repeat(6, 80px auto) / 1fr; overflow: visible; }
-  .toy-note { display: block; }
-  .technique-hand { margin-left: 14px; }
-  .technique-text { padding: 0 10px; }
-  .technique-text h2 { font-size: 22px; }
+/* A small phone on its side: one toy to a shelf. */
+@media (max-width: 820px) and (max-height: 480px) and (orientation: landscape) {
+  .game { --shelf: 330px; }
+  .toys { grid: repeat(6, 80px auto) / 1fr; }
 }
 
 /* Too low for one tall stack: the rail doubles up. */
@@ -1201,7 +1335,7 @@ body {
   .flood { clip-path: none; opacity: 0; transition: opacity 600ms ease; }
   [data-bliss] .flood { clip-path: none; opacity: 1; }
   .game[data-sliding] { transition: none; }
-  .toy-sway, .glow, .toy-cost[data-can], .slot[data-can] .tag { animation: none; }
+  .toy-sway, .glow, .toy-cost[data-can], .slot[data-can] .tag, .stage::before { animation: none !important; }
   .finger-reach, .hand-brush { transition: none; }
   .toy[data-can]:hover .toy-pic, .toy[data-can]:active .toy-pic, .learn:active, .who:active, .shop :is(.mute, .tuck):active, .slot:hover .toy-pic, .slot[data-can]:active .toy-pic { transform: none; }
   .placed .toy-art { translate: none !important; rotate: none !important; }

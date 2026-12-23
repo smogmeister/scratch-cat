@@ -12,7 +12,8 @@ export const metadata: Metadata = {
   description: "A small game about scratching one particular cat.",
 };
 
-export const viewport: Viewport = { themeColor: "#4e8794" };
+// Under the camera and the home bar too: globals.css keeps the words clear of both.
+export const viewport: Viewport = { themeColor: "#4e8794", viewportFit: "cover" };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

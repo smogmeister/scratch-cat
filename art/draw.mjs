@@ -21,6 +21,8 @@ const MOSS = ["#3a4a35", "#506348", "#6b7f60", "#879a79", "#a5b595", "#c5d0b5"];
 const EYE = ["#5d672a", "#7b8c3c", "#9db04f", "#bfd36a", "#d5e391", "#eaf2c0"];
 const SEA = ["#16353c", "#23505a", "#34707c", "#5a97a3", "#8dbcc4", "#c3dde1"];
 const INK = ["#120d0c", "#231916", "#31221c", "#432f27", "#573d32"];
+const PLUM = ["#3d1d36", "#5a2d4f", "#79426a", "#985c87", "#b67ea5", "#d3a7c5", "#ead0e1"];
+const NIGHT = ["#141a35", "#1c2546", "#2a3764", "#3d4f88", "#5b70ab", "#8799c9", "#bac6e4"];
 
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -587,38 +589,123 @@ function oak(s, r) {
   s.marks(list);
 }
 
-/* ---------- the ribbon he wins ---------- */
+/* ---------- the moon he naps under ---------- */
 
-function ribbon(s, r) {
+function moon(s, r) {
+  // A disc with a bite taken out of it. The tips are where the two circles cross.
+  const [x1, y1, R1, x2, y2, R2] = [112, 126, 104, 152, 100, 84];
+  const gap = Math.hypot(x2 - x1, y2 - y1);
+  const [ux, uy] = [(x2 - x1) / gap, (y2 - y1) / gap];
+  const along = (R1 ** 2 - R2 ** 2 + gap ** 2) / (2 * gap);
+  const off = Math.sqrt(R1 ** 2 - along ** 2);
+  const tip = (side) => `${n(x1 + ux * along + uy * off * side)} ${n(y1 + uy * along - ux * off * side)}`;
+  const shape = {
+    d: `M${tip(1)}A${R1} ${R1} 0 1 0 ${tip(-1)}A${R2} ${R2} 0 1 1 ${tip(1)}z`,
+    inside: (x, y) => Math.hypot(x - x1, y - y1) < R1 && Math.hypot(x - x2, y - y2) > R2,
+    poly: [[x1 - R1, y1 - R1], [x1 + R1, y1 + R1]],
+  };
+  s.fill(shape.d, GLOVE[4]);
+  hatch(s, r, shape, GLOVE, 900, { a: 1.05, len: 26, w: 1.9, tone: (u, v) => 6.6 - u * 1.5 - v * 2.2 });
+  for (const [x, y, R] of [[42, 104, 8], [62, 172, 12], [34, 142, 5]]) {
+    s.fill(`M${x - R} ${y}a${R} ${R} 0 1 0 ${R * 2} 0a${R} ${R} 0 1 0 ${-R * 2} 0z`, GLOVE[3]);
+    s.fill(`M${x - R + 3} ${y + 2}a${R - 2} ${R - 2} 0 1 0 ${R * 2 - 4} 0a${R - 2} ${R - 2} 0 1 0 ${4 - R * 2} 0z`, GLOVE[4]);
+  }
+}
+
+/* ---------- the ribbons he wins ---------- */
+
+const disc = (s, x, y, R, color) => s.fill(`M${n(x - R)} ${n(y)}a${R} ${R} 0 1 0 ${R * 2} 0a${R} ${R} 0 1 0 ${-R * 2} 0z`, color);
+const paw = (s, color) => {
+  s.fill(blob([[80, 73], [93, 81], [97, 93], [88, 99], [80, 95], [72, 99], [63, 93], [67, 81]]).d, color);
+  for (const [x, y, R] of [[58, 75, 6.4], [71, 61, 7.4], [89, 61, 7.4], [102, 75, 6.4]]) disc(s, x, y, R, color);
+};
+
+/** Ramps for the outer and inner pleats, how many there are and how far each one points, the tails, the button, and what is on it. */
+const RIBBONS = {
+  scratch: { outer: CORAL, mark: (s) => { for (const x of [62, 80, 98]) s.marks([[CORAL[1], blade(x + 7, 50 + Math.abs(x - 80) * 0.25, 1.82, 54, 4.6, 0.16)]]); } },
+  name: {
+    outer: SEA, folds: 14, peak: 9,
+    mark: (s) => {
+      s.line("M80 57a7 7 0 1 0 .1 0z", GLOVE[1], 4);
+      disc(s, 80, 84, 20, GLOVE[1]);
+      disc(s, 79, 83, 18.5, GLOVE[4]);
+      s.line("M70 79h18M73 88h12", GLOVE[0], 4);
+    },
+  },
+  mittens: { outer: INK, inner: MILK, folds: 16, button: INK[2], mark: (s) => paw(s, MILK[5]) },
+  biscuits: {
+    outer: KRAFT, folds: 22, peak: 3,
+    mark: (s) => {
+      for (let i = 0; i < 12; i++) disc(s, 80 + Math.cos((i / 12) * TAU) * 23, 76 + Math.sin((i / 12) * TAU) * 23, 5.5, OAK[2]);
+      disc(s, 80, 76, 24, OAK[2]);
+      disc(s, 79, 75, 22, OAK[5]);
+      for (const [x, y] of [[71, 67], [88, 67], [71, 84], [88, 84], [80, 75.5]]) disc(s, x, y, 3, OAK[1]);
+    },
+  },
+  toy: {
+    outer: MOSS, folds: 12, peak: 14,
+    mark: (s) => {
+      disc(s, 80, 76, 25, CORAL[1]);
+      disc(s, 78.5, 74.5, 23, CORAL[3]);
+      s.line("M59 68C70 60 88 60 100 70M57 78C70 70 90 72 102 82M62 90C72 82 88 84 96 92", CORAL[5], 3);
+      s.line("M70 54C66 68 68 86 76 98", CORAL[1], 3);
+    },
+  },
+  million: { outer: GLOVE, folds: 12, peak: 18, tails: 3, mark: (s) => s.line("M61 95V58L80 82L99 58V95", GLOVE[0], 9) },
+  trained: {
+    outer: EYE, folds: 18,
+    mark: (s) => {
+      s.line("M69 80L65 60M77 78L76 53M86 78L89 55M94 82L100 64M70 90L57 80", SKIN[2], 8);
+      s.fill(blob([[66, 80], [80, 74], [98, 80], [96, 98], [82, 104], [69, 99]]).d, GLOVE[3]);
+      s.line("M69 97C76 102 88 102 95 97", GLOVE[1], 4);
+    },
+  },
+  spoiled: {
+    outer: PLUM, folds: 14, peak: 12,
+    mark: (s) => {
+      s.fill("M54 62L67 74L80 53L93 74L106 62L101 96H59z", GLOVE[3]);
+      s.fill("M54 62L67 74L80 53V96H59z", GLOVE[4]);
+      s.fill("M59 90h42l-1 8H60z", GLOVE[1]);
+      for (const [x, y] of [[54, 61], [80, 52], [106, 61]]) disc(s, x, y, 4.5, CORAL[3]);
+    },
+  },
+  nap: {
+    outer: NIGHT, folds: 16, button: NIGHT[1],
+    mark: (s) => {
+      s.fill("M88 51a27 27 0 1 0 17 37a22 22 0 0 1-17-37z", GLOVE[5]);
+      for (const [x, y, R] of [[97, 63, 3], [106, 74, 2]]) disc(s, x, y, R, GLOVE[6]);
+    },
+  },
+  nine: { outer: CORAL, inner: GLOVE, folds: 20, peak: 10, tails: 3, mark: (s) => s.line("M94 68a14 14 0 1 0-28 0a14 14 0 1 0 28 0C94 84 88 95 73 100", INK[1], 9) },
+};
+
+function ribbon(s, r, { outer, inner = outer, folds = 18, peak = 5, tails = 2, button = MILK[4], mark }) {
   const [cx, cy] = [80, 76];
-  // Two tails with notched ends, the right one in shade.
-  for (const [side, tone] of [[1, 2], [-1, 3]])
-    s.group(`transform="translate(${cx + side * 17} ${cy + 30}) rotate(${side * -15})"`, () => {
-      s.fill("M-19 0h38v86l-19-15-19 15z", CORAL[tone]);
-      s.marks(Array.from({ length: 16 }, () => [pick(CORAL, tone - 0.6 + r() * 2), strand(-15 + r() * 30, 34 + r() * 12, Math.PI / 2, 44 + r() * 14, 1 + r())]));
+  // Tails with notched ends, the ones to the right in shade.
+  for (const [side, tone] of tails === 3 ? [[1, 2], [-1, 3], [0, 3]] : [[1, 2], [-1, 3]])
+    s.group(`transform="translate(${cx + side * (tails === 3 ? 27 : 17)} ${cy + 30}) rotate(${side * (tails === 3 ? -24 : -15)})"`, () => {
+      s.fill("M-19 0h38v66l-19-15-19 15z", outer[tone]);
+      s.marks(Array.from({ length: 16 }, () => [pick(outer, tone - 0.6 + r() * 2), strand(-15 + r() * 30, 25 + r() * 5, Math.PI / 2, 36 + r() * 10, 1 + r())]));
     });
-  // Two rings of pleats, each fold lit on one side.
-  for (const [R, folds, lift] of [[74, 18, 0], [55, 16, 1]]) {
-    s.fill(`M${cx - R + 5} ${cy}a${R - 5} ${R - 5} 0 1 0 ${R * 2 - 10} 0a${R - 5} ${R - 5} 0 1 0 ${10 - R * 2} 0z`, CORAL[lift]);
+  // Two rings of pleats, each fold lit on one side. The points stay inside the paper.
+  for (const [ramp, R, count, tip, lift] of [[outer, 79 - peak, folds, peak, 0], [inner, 58, 16, 5, 1]]) {
+    disc(s, cx, cy, R - 5, ramp[lift]);
     const list = [];
-    for (let i = 0; i < folds; i++) {
-      const a = (i / folds) * TAU;
-      const half = Math.PI / folds;
+    for (let i = 0; i < count; i++) {
+      const a = (i / count) * TAU;
+      const half = Math.PI / count;
       const light = 2.2 + lift * 0.8 + Math.cos(a + 2.3) * 1.5;
       const at = (t, d) => `${n(cx + Math.cos(t) * d)} ${n(cy + Math.sin(t) * d)}`;
-      list.push([pick(CORAL, light + 0.8), `M${cx} ${cy}L${at(a - half, R - 4)}Q${at(a - half * 0.5, R + 5)} ${at(a + half * 0.3, R)}z`]);
-      list.push([pick(CORAL, light - 0.6), `M${cx} ${cy}L${at(a + half * 0.3, R)}Q${at(a + half * 0.8, R + 1)} ${at(a + half, R - 4)}z`]);
+      list.push([pick(ramp, light + 0.8), `M${cx} ${cy}L${at(a - half, R - 4)}Q${at(a - half * 0.5, R + tip)} ${at(a + half * 0.3, R + (tip - 5) * 0.6)}z`]);
+      list.push([pick(ramp, light - 0.6), `M${cx} ${cy}L${at(a + half * 0.3, R + (tip - 5) * 0.6)}Q${at(a + half * 0.8, R + 1)} ${at(a + half, R - 4)}z`]);
     }
     s.marks(list);
   }
-  // The button in the middle, with his paw on it.
-  const disc = (R, color, x = cx, y = cy) => s.fill(`M${n(x - R)} ${n(y)}a${R} ${R} 0 1 0 ${R * 2} 0a${R} ${R} 0 1 0 ${-R * 2} 0z`, color);
-  disc(37, CORAL[0], cx + 2, cy + 3);
-  disc(36, GLOVE[4]);
-  disc(31, MILK[4]);
-  disc(29, MILK[5], cx - 1, cy - 1);
-  s.fill(blob([[80, 74], [91, 81], [94, 91], [87, 96], [80, 93], [73, 96], [66, 91], [69, 81]]).d, INK[1]);
-  for (const [x, y, R] of [[62, 76, 5.4], [73, 64, 6.2], [87, 64, 6.2], [98, 76, 5.4]]) disc(R, INK[1], x, y);
+  // The button in the middle.
+  disc(s, cx + 2, cy + 3, 43, inner[0]);
+  disc(s, cx, cy, 42, GLOVE[4]);
+  disc(s, cx, cy, 37, button);
+  mark(s);
 }
 
 /* ---------- */
@@ -638,4 +725,5 @@ save("lights", 240, 240, 15, lights);
 save("garland", 1200, 96, 16, garland);
 for (const k of [0, 1, 2]) save(`glow-${k}`, 1200, 96, 17, glow(k));
 save("oak", 1200, 160, 21, oak);
-save("ribbon", 160, 176, 23, ribbon);
+save("moon", 240, 240, 22, moon);
+for (const [id, look] of Object.entries(RIBBONS)) save(`ribbon-${id}`, 160, 176, 23, (s, r) => ribbon(s, r, look));
