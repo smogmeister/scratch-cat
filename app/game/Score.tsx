@@ -1,8 +1,8 @@
 import { VisuallyHidden } from "@astryxdesign/core/VisuallyHidden";
 import { AnimatePresence, motion } from "motion/react";
 import { useLayoutEffect, useRef, useState } from "react";
+import { whole } from "./economy";
 
-const full = new Intl.NumberFormat("en-US");
 const millions = new Intl.NumberFormat("en-US", { notation: "compact", minimumFractionDigits: 3, maximumFractionDigits: 3 });
 
 /** Widths in em. Digits all get the same slot, so the number holds still however fast it climbs. */
@@ -36,7 +36,7 @@ function Name({ name }: { name: string }) {
 
 /** What is painted on the wall behind him: a title until the first scratch or while you name him, otherwise the count. */
 export function Score({ purrs, title, name }: { purrs: number; title: string | null; name: string }) {
-  const text = (purrs >= 1_000_000 ? millions : full).format(purrs);
+  const text = (purrs >= 1_000_000 ? millions : whole).format(purrs);
   const unit = purrs === 1 ? "purr" : "purrs";
   const width = [...text].reduce((sum, char) => sum + (isMark(char) ? MARK : DIGIT), 0);
   return (
@@ -44,7 +44,7 @@ export function Score({ purrs, title, name }: { purrs: number; title: string | n
       {title ? (
         <Name key="name" name={title} />
       ) : (
-        <motion.p key="count" className="score" style={{ "--em": Math.max(1.5, width) } as React.CSSProperties} {...swap}>
+        <motion.p key="count" className="score" data-point={purrs >= 1_000_000 || undefined} style={{ "--em": Math.max(1.5, width) } as React.CSSProperties} {...swap}>
           <VisuallyHidden>{`${text} ${unit}`}</VisuallyHidden>
           <span className="score-number" aria-hidden>
             {[...text].map((char, i) => (

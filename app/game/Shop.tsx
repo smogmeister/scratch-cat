@@ -93,7 +93,7 @@ export function Shop({ save, sliding, onLearn, onBuy, onNap, onMute, onTuck, onN
                 variant="primary"
                 size="lg"
                 label={`Try ${next.name.toLowerCase()} for ${format(next.cost)} purrs`}
-                isDisabled={!canLearn}
+                aria-disabled={!canLearn}
                 onClick={onLearn}
                 data-can={canLearn || undefined}
               >
@@ -127,8 +127,7 @@ export function Shop({ save, sliding, onLearn, onBuy, onNap, onMute, onTuck, onN
                   data-can={can || undefined}
                   padding={0}
                   variant="transparent"
-                  isDisabled={!can}
-                  label={label}
+                  label={can ? label : `${label} Not enough purrs yet.`}
                   onClick={() => onBuy(toy.id)}
                 >
                   <span className="nook">

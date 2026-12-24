@@ -107,7 +107,7 @@ export function Rail({ save, sliding, onLearn, onBuy, onNap }: Props) {
         id="hand"
         label={next ? `Try ${next.name.toLowerCase()} for ${format(next.cost)} purrs. ${worth}.` : `${now.name}. ${worth}. ${nap ? `Let him nap for ${format(nap)} purrs.` : "There is nothing left to teach you."}`}
         name={nap ? "Let him nap" : shown.name}
-        note={nap ? "He'll wake up and pretend you've never met." : shown.note}
+        note={nap ? "He’ll wake up and pretend you’ve never met." : shown.note}
         gives={nap ? `Every purr counts ×${format(boost(save) * 2)}` : next ? `${worth}, up from ${format(power(save))}` : worth}
         art={<span className="toy-pic">{nap ? <span className="toy-art"><Art name="moon" /></span> : <HandArt technique={hand === 5 ? 2 : hand} />}</span>}
         cost={next?.cost ?? nap ?? undefined}

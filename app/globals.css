@@ -141,14 +141,15 @@ body {
 .score {
   position: absolute;
   z-index: 1;
+  --lift: 0px;
   /* Hung by its baseline, so only the tips of his ears reach it. */
-  bottom: calc(var(--floor) + var(--s) * 612 - 0.1465em);
+  bottom: calc(var(--floor) + var(--s) * 612 + var(--lift) - 0.1465em);
   left: 0;
   right: 0;
   color: var(--bib);
   font-family: var(--display);
   font-size: min(
-    calc((100cqh - var(--floor) - var(--s) * 612 - var(--above)) / 0.76),
+    calc((100cqh - var(--floor) - var(--s) * 612 - var(--lift) - var(--above)) / 0.76),
     calc((100cqw - 2 * (var(--beside) + var(--bleed))) / var(--em))
   );
   font-weight: 900;
@@ -156,6 +157,14 @@ body {
   text-align: center;
   white-space: nowrap;
   transition: color 500ms ease 200ms;
+}
+
+/* An ear across the point would turn 2.345M into 2345M, so from a million up the number hangs clear of him. */
+.score[data-point] { --lift: calc(var(--s) * 24); }
+
+/* On a phone on its side the number is so small that the point falls between his ears anyway. */
+@media (max-height: 400px) {
+  .score[data-point] { --lift: 0px; }
 }
 
 [data-bliss] .score {
@@ -753,6 +762,11 @@ body {
 .card-night .tag.night { box-shadow: inset 0 0 0 2px var(--night-lit); }
 .tip-price.night { border-top-color: var(--night); }
 
+/* Too soon: it gives a little and stays put, like a drawer that is locked. */
+.learn[aria-disabled="true"]:active,
+.toy:not([data-can]):active .toy-cost,
+.slot[aria-disabled="true"]:active .tag { transform: translateX(4px); }
+
 /* Boards butt up close: no hairline of dark cabinet between one and the next. */
 .ledge { box-shadow: 1px 0 0 var(--oak); }
 
@@ -774,6 +788,7 @@ body {
   border-radius: 5px;
   background: var(--bib);
   color: var(--coat);
+  transition: transform 160ms var(--ease-out);
 }
 
 .tag > :not(.saved) { position: relative; }
@@ -785,6 +800,10 @@ body {
   transform-origin: left;
   transition: transform 160ms linear;
 }
+
+/* Full of yellow it all but vanishes into the oak, so a price you can pay gets an ink edge there. */
+.learn[data-can]:not(.night),
+.slot[data-can] .tag:not(.night) { box-shadow: 0 0 0 2px var(--oak-ink); }
 
 .technique { flex-shrink: 0; }
 
@@ -872,7 +891,8 @@ body {
 .learn[aria-disabled="true"],
 .learn:disabled {
   opacity: 1;
-  background: var(--bib);
+  /* Plainer paper until you can afford it, so the first bright thing you see is him. */
+  background: color-mix(in srgb, var(--bib) 65%, var(--oak));
   color: var(--coat);
 }
 
@@ -930,6 +950,10 @@ body {
   container-type: size;
   align-items: flex-end;
 }
+
+/* The card shades itself and points under a mouse. Only one you can buy should. */
+.toy:not([data-can]) { cursor: default; }
+.toy:not([data-can])::after { content: none; }
 
 /* As big as the shelf allows. */
 .toy-pic {
@@ -1159,7 +1183,8 @@ body {
   border-radius: 5px;
   background: var(--bib);
   color: var(--coat);
-  box-shadow: 8px 6px 0 rgb(15 42 48 / 0.6);
+  /* The edge is for when he melts: his wall turns the same yellow as a full price. */
+  box-shadow: 0 0 0 2px var(--pine), 8px 6px 0 rgb(15 42 48 / 0.6);
 }
 
 .astryx-tooltip > :has(> .tip) { max-width: none; padding: 0; }
@@ -1276,6 +1301,8 @@ body {
   .technique-text h2 { font-size: 23px; }
   .technique-text p:not(.technique-power) { display: none; }
   .technique .ledge { padding: 14px 12px 8px; }
+  /* The longest name and its price only just fit side by side. */
+  .technique .learn { padding-inline: 12px; font-size: 16px; }
   .technique .learn-done { padding: 4px 0; font-size: 15px; }
   .toys { flex: none; grid-template-rows: 72px auto; overflow: visible; }
   .toy .ledge, .toys li:nth-child(even) .ledge { padding-block: 13px 8px; }
@@ -1338,5 +1365,6 @@ body {
   .toy-sway, .glow, .toy-cost[data-can], .slot[data-can] .tag, .stage::before { animation: none !important; }
   .finger-reach, .hand-brush { transition: none; }
   .toy[data-can]:hover .toy-pic, .toy[data-can]:active .toy-pic, .learn:active, .who:active, .shop :is(.mute, .tuck):active, .slot:hover .toy-pic, .slot[data-can]:active .toy-pic { transform: none; }
+  .learn[aria-disabled="true"]:active, .toy:not([data-can]):active .toy-cost, .slot[aria-disabled="true"]:active .tag { transform: none; }
   .placed .toy-art { translate: none !important; rotate: none !important; }
 }

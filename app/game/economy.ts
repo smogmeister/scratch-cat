@@ -8,7 +8,7 @@ export const TECHNIQUES = [
 ] as const;
 
 export const TOYS = [
-  { id: "wool", name: "Wool ball", note: "He won't chase it. He'll watch it.", cost: 15, rate: 1 },
+  { id: "wool", name: "Wool ball", note: "He won’t chase it. He’ll watch it.", cost: 15, rate: 1 },
   { id: "wand", name: "Feather wand", note: "Ignored until you put it down.", cost: 120, rate: 5 },
   { id: "box", name: "Cardboard box", note: "Better than what came in it.", cost: 1_300, rate: 40 },
   { id: "post", name: "Sisal post", note: "He still prefers the sofa.", cost: 14_000, rate: 250 },
@@ -153,7 +153,8 @@ export function parseSave(raw: string | null): Save {
   return save;
 }
 
-const whole = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0 });
+/** 9876 but 12,345. On the wall, a four-figure comma would hang right behind his ear. */
+export const whole = new Intl.NumberFormat("en-US", { maximumFractionDigits: 0, useGrouping: "min2" });
 const tenth = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1 });
 const short = new Intl.NumberFormat("en-US", { notation: "compact", maximumSignificantDigits: 3 });
 export const format = (n: number) => (n >= 100_000 ? short : n < 100 ? tenth : whole).format(n);

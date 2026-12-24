@@ -6,7 +6,7 @@ import { AnimatePresence, motion, MotionConfig } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { flushSync } from "react-dom";
 import { createCat, type Cat } from "./cat";
-import { away as earnedAway, boost, buyToy, format, fresh, learnNext, newRibbons, parseSave, perSecond, power, RIBBONS, takeNap, TOYS, type RibbonId, type Save, type ToyId } from "./economy";
+import { away as earnedAway, boost, buyToy, format, fresh, learnNext, newRibbons, parseSave, perSecond, power, RIBBONS, takeNap, TECHNIQUES, toyCost, TOYS, wait, type RibbonId, type Save, type ToyId } from "./economy";
 import { Hand, type HandHandle } from "./Hand";
 import { Score } from "./Score";
 import { Shop } from "./Shop";
@@ -26,6 +26,8 @@ interface News {
   line: string;
   side: string;
   ribbon?: RibbonId;
+  /** The answer to pressing something too soon. Only the last one counts. */
+  tooSoon?: boolean;
 }
 
 interface View extends Save {
@@ -228,9 +230,21 @@ export function Game() {
     scratch(x, y, 0.026);
   }
 
+  /** Pressed before he has purred enough: the bench says how far off it is, ahead of any other news. */
+  function tooSoon(cost: number) {
+    const more = Math.ceil(cost - save.current.purrs);
+    const left = wait(save.current, cost);
+    const answer = { line: `${format(more)} more ${more === 1 ? "purr" : "purrs"}`, side: left ? `Ready in ${left}` : "Give him a scratch", tooSoon: true };
+    setNews((queue) => [answer, ...queue.filter((n) => !n.tooSoon)]);
+  }
+
   function learn() {
     const next = learnNext(save.current);
-    if (!next) return;
+    if (!next) {
+      const wanted = TECHNIQUES[save.current.technique + 1];
+      if (wanted) tooSoon(wanted.cost);
+      return;
+    }
     save.current = next;
     sound.current?.wake();
     sound.current?.rise();
@@ -239,7 +253,7 @@ export function Game() {
 
   function buy(id: ToyId) {
     const next = buyToy(save.current, id);
-    if (!next) return;
+    if (!next) return tooSoon(toyCost(id, save.current.toys[id]));
     save.current = next;
     sound.current?.wake();
     sound.current?.knock();

@@ -48,7 +48,7 @@ test("the wait for a price is rounded up, and there is none without toys", () =>
 });
 
 test("numbers stay short", () => {
-  assert.deepEqual([0.2, 1300, 160_000, 279_841, 2_000_000].map(format), ["0.2", "1,300", "160K", "280K", "2M"]);
+  assert.deepEqual([0.2, 1300, 14_000, 160_000, 279_841, 2_000_000].map(format), ["0.2", "1300", "14,000", "160K", "280K", "2M"]);
 });
 
 test("toys earn while you are away, for up to eight hours", () => {
